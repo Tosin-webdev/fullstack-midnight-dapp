@@ -1,0 +1,54 @@
+pragma language_version 0.22;
+
+import CompactStandardLibrary;
+
+// Public ledger state. Stored on chain, visible to any observer.
+export sealed ledger owner_commitment: Bytes<32>;
+export ledger notes: Map<Bytes<32>, Bytes<32>>;
+export ledger note_count: Counter;
+
+// Witness declarations. Implementations live in TypeScript.
+witness local_secret_key(): Bytes<32>;
+witness fresh_nonce(): Bytes<32>;
+
+// Domain separated public key derivation. Midnight does not provide a
+// public_key() builtin, so we derive one with persistentHash.
+pure circuit derive_pk(sk: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "notebook:pk:"), sk]);
+}
+
+// The constructor pins the owner to whoever deployed the contract.
+constructor() {
+  const sk = local_secret_key();
+  owner_commitment = disclose(derive_pk(sk));
+}
+
+// post_note stores a content commitment on chain under a fresh note id.
+// Only the original deployer can call this because we check the derived
+// public key against the stored owner_commitment.
+export circuit post_note(content_hash: Bytes<32>): Bytes<32> {
+  const sk = local_secret_key();
+  assert(disclose(derive_pk(sk) == owner_commitment), "Only owner can post");
+
+  const nonce = fresh_nonce();
+  const note_id = disclose(
+    persistentHash<Vector<2, Bytes<32>>>([nonce, content_hash])
+  );
+  const d_hash = disclose(content_hash);
+
+  notes.insert(note_id, d_hash);
+  note_count.increment(1);
+  return note_id;
+}
+
+// delete_note removes an owned note. The same owner check applies.
+export circuit delete_note(note_id: Bytes<32>): [] {
+  const sk = local_secret_key();
+  assert(disclose(derive_pk(sk) == owner_commitment), "Only owner can delete");
+
+  const d_id = disclose(note_id);
+  assert(notes.member(d_id), "Note does not exist");
+
+  notes.remove(d_id);
+  note_count.decrement(1);
+}

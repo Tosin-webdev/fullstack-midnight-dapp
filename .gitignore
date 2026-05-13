@@ -1,0 +1,14 @@
+node_modules
+dist
+build
+*.log
+coverage
+.DS_Store
+
+# Midnight compact build artifacts
+contract/src/managed
+
+# Backend SQLite database
+backend/data
+*.sqlite
+*.sqlite-journal

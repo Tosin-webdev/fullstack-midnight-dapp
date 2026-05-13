@@ -1,0 +1,21 @@
+{
+  "name": "fullstack-midnight-dapp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Private Notebook: a full-stack Midnight dApp tutorial",
+  "workspaces": [
+    "contract",
+    "api",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "compile:contract": "npm run compile -w contract",
+    "build": "npm run build -w contract && npm run build -w api && npm run build -w backend && npm run build -w frontend",
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

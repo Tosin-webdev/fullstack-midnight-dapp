@@ -1,0 +1,28 @@
+{
+  "name": "@notebook/contract",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./managed": "./dist/managed/notebook/contract/index.js"
+  },
+  "scripts": {
+    "compile": "compact compile src/notebook.compact src/managed/notebook",
+    "build": "tsc -p tsconfig.json && node ../scripts/copy-managed.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@midnight-ntwrk/compact-js": "^2.5.0",
+    "@midnight-ntwrk/compact-runtime": "^0.15.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.0"
+  }
+}
